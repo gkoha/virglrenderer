@@ -50,6 +50,10 @@ npt_shared_dxgi_to_virgl_format(uint32_t dxgi_format)
       return VIRGL_FORMAT_B8G8R8X8_UNORM;
    case 28: /* DXGI_FORMAT_R8G8B8A8_UNORM */
       return VIRGL_FORMAT_R8G8B8A8_UNORM;
+   case 24: /* DXGI_FORMAT_R10G10B10A2_UNORM */
+      return VIRGL_FORMAT_R10G10B10A2_UNORM;
+   case 10: /* DXGI_FORMAT_R16G16B16A16_FLOAT */
+      return VIRGL_FORMAT_R16G16B16A16_FLOAT;
    default:
       return 0;
    }

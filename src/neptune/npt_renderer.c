@@ -97,13 +97,10 @@ npt_capset_backend_caps(void)
     * and it is the backend the UMD's DXIL path is validated on. */
    return VIRGL_RENDERER_CAPSET_NEPTUNE_CAP_DXIL;
 #else
-   /* Every D3D12 backend takes DXBC.  DXIL is claimed only for a backend
-    * the UMD's DXIL path is validated on, which no Linux backend is, and
-    * nothing a backend reports can stand in for that validation.
-    *
-    * EXTERNAL_BUFFERS is safe to claim before dxvk is loaded: a dxvk
-    * without the exports answers the guest's first bind with E_NOTIMPL,
-    * and the guest drops back to the map ring. */
+   /* Linux host default: EXTERNAL_BUFFERS is safe to claim before dxvk is
+    * loaded (a dxvk without the exports answers E_NOTIMPL and the guest drops
+    * back to the map ring).  CAP_DXIL is added below in npt_get_capset only
+    * when a D3D12 backend (vkd3d-proton) was successfully probed. */
    return VIRGL_RENDERER_CAPSET_NEPTUNE_CAP_D3D11_EXTERNAL_BUFFERS;
 #endif
 }
@@ -120,8 +117,14 @@ npt_get_capset(void *capset, UNUSED uint32_t flags)
 
       memset(c, 0, sizeof(*c));
       c->wire_format_version = NPT_PROTOCOL_WIRE_VERSION;
-      if (d3d12_state == 2)
+      if (d3d12_state == 2) {
          c->caps_flags |= VIRGL_RENDERER_CAPSET_NEPTUNE_CAP_D3D12;
+#if !defined(__APPLE__)
+         /* Linux vkd3d-proton backend has been validated on DDI R8 (_0082)
+          * DXIL (SM 6.0-6.6); NPT_CAPSET_CAPS remains available as rollback. */
+         c->caps_flags |= VIRGL_RENDERER_CAPSET_NEPTUNE_CAP_DXIL;
+#endif
+      }
       c->caps_flags |= npt_capset_backend_caps();
 
       const long override = npt_capset_caps_override();
