@@ -1134,7 +1134,11 @@ static int virgl_renderer_export_query(void *execute_args, uint32_t execute_size
       export_query->out_fds[0] = -1;
       export_query->out_strides[0] = 0;
       export_query->out_offsets[0] = 0;
-      export_query->out_modifier = DRM_FORMAT_MOD_INVALID;
+      /* A dmabuf blob exported by a Neptune context knows the modifier it
+       * was allocated with; a scanout consumer needs it to import a
+       * non-linear layout. */
+      export_query->out_modifier = res->export_modifier
+         ? res->export_modifier : DRM_FORMAT_MOD_INVALID;
       return 0;
    } else {
       return -EINVAL;
@@ -1183,7 +1187,7 @@ int virgl_renderer_resource_create_blob(const struct virgl_renderer_resource_cre
    TRACE_FUNC();
    struct virgl_resource *res;
    struct virgl_context *ctx;
-   struct virgl_context_blob blob;
+   struct virgl_context_blob blob = { 0 };
    bool has_host_storage;
    bool has_guest_storage;
    int ret;
@@ -1255,7 +1259,8 @@ int virgl_renderer_resource_create_blob(const struct virgl_renderer_resource_cre
                                           args->iovecs,
                                           args->num_iovs,
                                           &blob.vulkan_info,
-                                          blob.export_format);
+                                          blob.export_format,
+                                          blob.export_modifier);
       if (!res)
          return -ENOMEM;
    } else {
@@ -1520,7 +1525,8 @@ virgl_renderer_resource_import_blob(const struct virgl_renderer_resource_import_
                                        NULL,
                                        0,
                                        NULL,
-                                       0 /* format not known here */);
+                                       0 /* format not known here */,
+                                       0 /* modifier not known here */);
    if (!res)
       return -ENOMEM;
 

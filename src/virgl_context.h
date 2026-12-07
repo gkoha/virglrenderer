@@ -52,6 +52,10 @@ struct virgl_context_blob {
     * blob's texture with, or 0 if unknown.  See virgl_resource. */
    uint32_t export_format;
 
+   /* DRM format modifier of the exported dmabuf, or 0 when it is linear or
+    * unknown.  See virgl_resource::export_modifier. */
+   uint64_t export_modifier;
+
    struct virgl_resource_vulkan_info vulkan_info;
 };
 

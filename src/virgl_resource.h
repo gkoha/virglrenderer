@@ -119,6 +119,15 @@ struct virgl_resource {
     */
    uint32_t export_format;
 
+   /**
+    * DRM format modifier the exporter allocated a dmabuf blob with, or 0
+    * when the layout is linear or unknown.  A blob reaches the scanout
+    * consumer as a bare fd; drivers that cannot render to a linear dmabuf
+    * (NVIDIA) export a tiled layout that can only be imported by naming
+    * its modifier.  Reported through virgl_renderer_export_query.
+    */
+   uint64_t export_modifier;
+
    void *private_data;
 };
 
@@ -160,7 +169,8 @@ virgl_resource_create_from_fd(uint32_t res_id,
                               const struct iovec *iov,
                               int iov_count,
                               const struct virgl_resource_vulkan_info *vulkan_info,
-                              uint32_t export_format);
+                              uint32_t export_format,
+                              uint64_t export_modifier);
 
 struct virgl_resource *
 virgl_resource_create_from_opaque_handle(struct virgl_context *ctx,
